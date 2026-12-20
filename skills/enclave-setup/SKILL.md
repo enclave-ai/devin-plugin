@@ -20,11 +20,13 @@ description: Set up Enclave for your organization and repository. Checks account
 2. Check credits and allowances.
    - Call `enclave_billing_read` to inspect the organization's current plan, remaining credits and allowances.
 3. Guide the user through any missing connections or billing top-ups.
-   - If repositories (source control), cloud accounts or Slack are not connected or need reconnection, share the Enclave app link (`https://app.enclave.ai`) and tell the user which integration to connect or fix in **Settings → Integrations**. Wait for the user to confirm once connected.
+   - If no source-control integration (GitHub, GitLab, Azure DevOps) is connected or its connection is unhealthy, share the Enclave app link (`https://app.enclave.ai`) and ask the user to connect or fix it in **Settings → Integrations**, then wait for them to confirm before continuing.
+   - If optional integrations (cloud accounts, Slack) are not connected, mention that they can be connected in **Settings → Integrations** (`https://app.enclave.ai`) and continue with repository setup unless the user asked to set those up first.
    - If credits or allowances are low or exhausted, ask whether the user wants to top up credits or upgrade their plan. Once they confirm, call `enclave_billing_manage` to generate a Stripe checkout link for the top-up or upgrade and share that link with the user.
 4. Confirm the repository is connected.
    - Call `enclave_repository_read` with `action: "list"` and `columns: ["full_name", "slug", "pr_reviews"]` (add `search` if needed), and match `full_name` against `git remote get-url origin` to get the repository's `slug`.
-   - Call `enclave_repository_read` with `action: "get"` and `repository: "<slug>"` to check its current PR review switch and newest scan status.
+   - If no matching repository is returned, tell the user the workspace repository is not yet visible in Enclave: direct them to grant Enclave access to it in **Settings → Integrations** (`https://app.enclave.ai`) (or offer to resync the source-control connection if they just granted access), wait for confirmation, and re-run `enclave_repository_read` before continuing.
+   - Once matched, call `enclave_repository_read` with `action: "get"` and `repository: "<slug>"` to check its current PR review switch and newest scan status.
 5. Enable automatic PR reviews.
    - If automatic PR reviews are off for the repository, ask the user for confirmation before calling `enclave_repository_manage` with `action: "toggle_pr_reviews"`, `repository: "<slug>"` and `enabled: true`.
 6. Launch the first scan or workflow.

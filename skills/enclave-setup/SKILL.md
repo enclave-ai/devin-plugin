@@ -20,8 +20,8 @@ description: Set up Enclave for your organization and repository. Checks account
 2. Check credits and allowances.
    - Call `enclave_billing_read` to inspect the organization's current plan, remaining credits and allowances.
 3. Guide the user through any missing connections or billing top-ups.
-   - If no source-control integration (GitHub, GitLab, Azure DevOps) is connected or its connection is unhealthy, share the Enclave app link (`https://app.enclave.ai`) and ask the user to connect or fix it in **Settings → Integrations**, then wait for them to confirm before continuing.
-   - If optional integrations (cloud accounts, Slack) are not connected, mention that they can be connected in **Settings → Integrations** (`https://app.enclave.ai`) and continue with repository setup unless the user asked to set those up first.
+   - If the workspace's source-control provider (matching `git remote get-url origin` — GitHub, GitLab or Azure DevOps) is not connected or its connection is unhealthy, share the Enclave app link (`https://app.enclave.ai`) and ask the user to connect or fix it in **Settings → Integrations**, then wait for them to confirm before continuing.
+   - If optional integrations (cloud accounts, Slack) are disconnected or unhealthy, mention that they can be connected or reconnected in **Settings → Integrations** (`https://app.enclave.ai`) and continue with repository setup unless the user asked to connect or fix those first.
    - If credits or allowances are low or exhausted, ask whether the user wants to top up credits or upgrade their plan. Once they confirm, call `enclave_billing_manage` to generate a Stripe checkout link for the top-up or upgrade and share that link with the user.
 4. Confirm the repository is connected.
    - Call `enclave_repository_read` with `action: "list"` and `columns: ["full_name", "slug", "pr_reviews"]` (add `search` if needed), and match `full_name` against `git remote get-url origin` to get the repository's `slug`.

@@ -7,26 +7,25 @@ description: Triage Enclave security findings against the actual code. For each 
 
 ## When to use
 
-- "Triage our unverified Enclave findings"
+- "Triage our open Enclave findings"
 - "Which of these findings are false positives?"
 - "Close out the findings we already fixed"
 
 ## Instructions
 
-1. Call `list_orgs`, then `list_findings`:
-   - `status: "unverified"` lists findings still awaiting triage.
-   - The default `status: "active"` lists verified, open findings. Use it to check whether those were fixed since.
-   - Narrow with `severity` and `query` (a file path or keyword) to keep to the current repository.
-2. For each finding, call `get_finding` and inspect the referenced files in the workspace. Decide on one of:
+1. Call `enclave_finding_read` with `action: "list"`:
+   - Omitted `status` defaults to `verified` (open findings).
+   - Pass `status: "resolved"` or `status: "discarded"` explicitly when reviewing closed findings.
+   - Narrow with `severity` and `query` (a file path or keyword) to keep to the current repository. Follow `next_cursor` via `cursor` if you need more pages.
+2. For each finding, call `enclave_finding_read` with `action: "get"` and `findingId` (6-char ID; or `findingIds` for up to 10 at once) and inspect the referenced files in the workspace. Decide on one of:
    - **Real**: the vulnerable code path exists and is reachable.
    - **Already fixed**: the code no longer has the issue.
-   - **False positive**: the code is unreachable, input is already validated, or the claim doesn't hold. Name the specific line that disproves it.
+   - **False positive / not worth fixing**: the code is unreachable, input is already validated, or the claim doesn't hold. Name the specific line that disproves it.
 3. Show the user a table: finding ID, title, your verdict and a one-line justification.
-4. Only after the user approves, call `update_finding` per finding with a `reason` that states the evidence:
-   - Real → `verified`
+4. Only after the user approves, call `enclave_finding_manage` with `action: "set_status"`, `findingId`, `status` and a `reason` that states the evidence (only call `set_status` when changing a finding's status; setting the same status is an error):
+   - Real (when reopening a closed finding) → `verified`
    - Already fixed → `resolved`
-   - False positive → `invalid`
-   - Not worth fixing, as the user decides → `discarded`
+   - False positive or not worth fixing → `discarded`
 5. Offer to fix the real ones (`enclave-fix-finding`).
 
 ## Safety
